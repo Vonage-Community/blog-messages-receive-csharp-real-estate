@@ -3,6 +3,7 @@
 # ------------------------------------------------------------
 private.key
 *.key
+src/Domain/Credentials.cs
 
 # ------------------------------------------------------------
 # Build output
@@ -69,4 +70,4 @@ coverage*.xml
 Thumbs.db
 Desktop.ini
 __MACOSX/
-src/Domain/Credentials.cs
+

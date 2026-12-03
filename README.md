@@ -1,70 +1,73 @@
-# Vonage ASP.NET MVC Application and .NET 10 Sample
+# Receive SMS with ASP.NET Core MVC and Vonage
 
-This repository shows you how to use the Vonage Messages API with a real-world application using an ASP.NET MVC Application and .NET 10. For a full walkthrough, see the accompanying [blog post](https://developer.vonage.com/en/blog/build-an-asp-net-mvc-app-to-send-sms-messages).
+This repository accompanies the updated Vonage tutorial for receiving SMS with ASP.NET Core MVC. Follow the blog post for the webhook implementation and walkthrough:
 
-* [Requirements](#requirements)
-* [Installation and Usage](#installation-and-usage)
-  * [Vonage Application Credentials](#vonage-application-credentials)
-  * [Setting the Phone Numbers](#setting-the-phone-numbers)
-  * [Running the Application](#running-the-application)
-* [Contributing](#contributing)
-* [License](#license)
+* [How to Receive SMS Messages with ASP.NET MVC Framework](https://vonage.dev/49shHBs)
 
-![SalesLead web app showing a photo of a house next to a "Talk To A Real Estate Agent" form with fields for name, phone number and message](./demo.png)
-*Figure 1: The completed web application that we are building*
+This sample builds on the setup from the outbound-SMS tutorial. For that walkthrough and its companion application, see:
+
+* [Build an ASP.NET MVC App to Send SMS Messages](https://vonage.dev/3XGGLly)
+* [Outbound SMS sample repository](https://github.com/Vonage-Community/blog-sms-csharp-realestate)
 
 ## Requirements
 
-This application requires that you have the following installed locally:
+* [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+* Visual Studio with the ASP.NET and web development workload, or a compatible editor
+* A [Vonage account](https://vonage.dev/4dtSoCc) and a Vonage virtual number that can receive SMS
 
-* [Visual Studio 2026 Community Edition or higher](https://visualstudio.microsoft.com/) with the **ASP.NET and web development** workload
-* [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (included with Visual Studio 2026)
-* [Vonage .NET SDK 8.35.0 or higher](https://www.nuget.org/packages/Vonage/) (restored automatically via NuGet)
+## Set up the project
 
-To test the application, you will also need:
+Clone this repository and change into the application directory:
 
-* A Vonage account. You can create one for free or manage your account details at the [Vonage Dashboard](https://dashboard.vonage.com).
-* A Vonage virtual number that can send SMS.
-* A mobile phone that can receive SMS.
+```bash
+git clone https://github.com/Vonage-Community/blog-messages-receive-csharp-real-estate.git
+cd blog-messages-receive-csharp-real-estate/src
+```
 
-> **Note:** If your account is still on trial credit, you can only send SMS to numbers you've verified in the Dashboard. If you're sending to US numbers, you may also need to complete 10DLC registration.
+Restore dependencies and run the app:
 
-## Installation and Usage
+```bash
+dotnet restore
+dotnet run
+```
 
-You can run this application by first cloning this repository locally and opening `SalesLead.slnx` in Visual Studio, or by using the built-in source control tooling inside Visual Studio.
+For Vonage application creation, private-key setup, and the existing outbound-SMS flow, use the [previous tutorial](https://vonage.dev/3XGGLly) and its [sample repository](https://github.com/Vonage-Community/blog-sms-csharp-realestate).
 
-Once you have a local copy, change into the directory of the application and set up the credentials for your Vonage account.
+## Credentials template
 
-### Vonage Application Credentials
+The application uses a Vonage Application ID and private key. Keep your local credentials and private key out of Git.
 
-This sample sends SMS via the [Vonage Messages API](https://developer.vonage.com/en/messages/overview), which authenticates with a Vonage Application ID and private key:
+1. Create the Vonage application and generate its key pair by following the [outbound-SMS tutorial](https://vonage.dev/3XGGLly).
+2. Save the downloaded private key as `private.key` in `src`, next to `SalesLead.csproj`.
+3. Copy and rename the template to make your local credentials file:
+   
+   ```bash
+   cp Domain/Credentials.cs.example Domain/Credentials.cs
+   ```
+4. Set your Application ID in `Domain/Credentials.cs`. Keep the template `Credentials.cs.example` limited to placeholder values.
 
-1. In the [Vonage Dashboard](https://dashboard.vonage.com/applications), create a new application, generate a public/private key pair, and save the downloaded `private.key` file.
-2. Enable the **Messages** capability on the application and link one of your Vonage virtual numbers to it.
-3. Copy the `private.key` file into the `SalesLead` project folder (next to `SalesLead.csproj`).
-4. Inside the `SalesLead/Domain` folder, open `Credentials.cs` and set `ApplicationId` to your Application ID. `PrivateKeyPath` already points to `private.key`.
+## Try it out!
 
-As always, make sure not to commit your sensitive credential data (including `private.key`) to any public version control.
+1. Start the app with `dotnet run` and start your ngrok tunnel.
+2. Make sure the Inbound URL in your Vonage application uses the current ngrok URL and ends in `/webhooks/inbound-message`.
+3. From a mobile phone, send an SMS to your Vonage virtual number.
+4. Check the terminal running the app. The inbound message payload should appear in cyan, and ngrok should show a successful HTTP 200 response:
 
-### Setting the Phone Numbers
+```terminal
+INBOUND SMS: ==>
+{"to":"12015551497","from":"14155555262","channel":"sms","message_uuid":"a40aa668-dde7-476b-bc5d-451c9927e555","timestamp":"2026-12-03T00:37:54Z","usage":{"price":"0.0059","currency":"EUR"},"sms":{"num_messages":"1","count_total":"1"},"message_type":"text","text":"Hello? World!","context_status":"none","origin":{"network_code":"310090"},"_links":{"self":{"href":"https://api-us.vonage.com/v1/messages/a40aa668-dde7-476b-bc5d-451c9927e555"}}}
+```
 
-You'll need to set the `To` and `From` phone numbers that the application uses. You can find these in `SalesLead/Controllers/HomeController.cs`.
+If you don't see the callback, confirm that the app and tunnel are still running and that the Vonage number is linked to the application.
 
-* `To` is the number that receives the lead, such as the real estate agent's mobile.
-* `From` is the Vonage virtual number linked to your application.
+## Further reading and resources
 
-Both numbers should be in E.164 format without a leading `+` or `00` (for example, `14255550100`).
-
-### Running the Application
-
-Once you've added your credentials and phone numbers, press F5 in Visual Studio to run the app.
-
-When the web application loads, you can test that everything is set up correctly by entering a name, phone number and message, then pressing **Request Info**. If everything works, you'll see **"Message sent successfully! An agent will contact you shortly."** Otherwise, you'll see **"Message Failure. Please try your request again."**
-
-## Contributing
-
-We ❤️ contributions from everyone! [Bug reports](https://github.com/Vonage-Community/blog-sms-csharp-realestate/issues), [bug fixes](https://github.com/Vonage-Community/blog-sms-csharp-realestate/pulls) and feedback on the application are always appreciated.
+* [Build an ASP.NET MVC App to Send SMS Messages](https://vonage.dev/3XGGLly): Covers the outbound SMS setup this tutorial builds on.
+* [Vonage ASP.NET MVC SMS sample](https://github.com/Vonage-Community/blog-sms-csharp-realestate): Companion repository for the existing outbound SMS application.
+* [Receive an inbound message](https://vonage.dev/4kJCJCx): Official Messages API webhook guide for inbound messages.
+* [Configure Messages API webhooks](https://vonage.dev/4zTybxd): Official instructions for setting the Inbound and Status webhook URLs.
+* [Webhook concepts and signed webhook guidance](https://vonage.dev/3Vp7eU7): Explains webhook acknowledgements and verifying signed callbacks.
 
 ## License
 
-This project is licensed under the [Apache 2.0 License](LICENSE).
+This project is licensed under the Apache 2.0 License.
