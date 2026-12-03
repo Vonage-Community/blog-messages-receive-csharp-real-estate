@@ -69,3 +69,4 @@ coverage*.xml
 Thumbs.db
 Desktop.ini
 __MACOSX/
+src/Domain/Credentials.cs
